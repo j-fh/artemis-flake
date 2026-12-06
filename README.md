@@ -6,7 +6,7 @@ aus dem Quellcode mit `buildDotnetModule` und .NET 10 und bringt ein NixOS-Modul
 ## Ausprobieren
 
 ```bash
-nix run path:.        # oder: nix run github:<dein-user>/<repo>, wenn du die Flake hochlädst
+nix run path:.        # oder: nix run github:j-fh/artemis-flake
 nix build .#artemis
 ```
 
@@ -18,7 +18,7 @@ nix build .#artemis
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     artemis = {
-      url = "path:/etc/nixos/artemis-flake";   # oder github:…
+      url = "github:j-fh/artemis-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
