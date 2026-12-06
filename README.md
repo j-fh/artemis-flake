@@ -1,19 +1,19 @@
-# Artemis RGB – NixOS-Flake
+# Artemis RGB – NixOS flake
 
-Baut [Artemis](https://github.com/Artemis-RGB/Artemis) (die Linux-Oberfläche `Artemis.UI.Linux`)
-aus dem Quellcode mit `buildDotnetModule` und .NET 10 und bringt ein NixOS-Modul mit.
+Builds [Artemis](https://github.com/Artemis-RGB/Artemis) (the Linux UI, `Artemis.UI.Linux`)
+from source with `buildDotnetModule` and .NET 10, and ships a NixOS module.
 
-## Ausprobieren
+## Try it
 
 ```bash
-nix run path:.        # oder: nix run github:j-fh/artemis-flake
-nix build .#artemis
+nix run github:j-fh/artemis-flake
+nix build github:j-fh/artemis-flake#artemis
 ```
 
-## In der NixOS-Konfiguration
+## Using it in your NixOS configuration
 
 ```nix
-# flake.nix deines Systems
+# your system's flake.nix
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -24,7 +24,7 @@ nix build .#artemis
   };
 
   outputs = { nixpkgs, artemis, ... }: {
-    nixosConfigurations.meinrechner = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         ./configuration.nix
@@ -32,10 +32,10 @@ nix build .#artemis
         {
           programs.artemis = {
             enable = true;
-            autostart = true;              # beim Login minimiert im Tray starten
-            inputUsers = [ "deinname" ];   # Tastatur-/Mauseingaben für Effekte lesen
-            # openrgb = true;              # OpenRGB-Server dazu (Mainboard, RAM, GPU)
-            # hidrawAccess = true;         # Standard: Zugriff auf /dev/hidraw* für den angemeldeten Benutzer
+            autostart = true;              # start minimized to the tray on login
+            inputUsers = [ "yourname" ];   # read keyboard/mouse input for effects
+            # openrgb = true;              # also run the OpenRGB server (motherboard, RAM, GPU)
+            # hidrawAccess = true;         # default: /dev/hidraw* access for the logged-in user
           };
         }
       ];
@@ -44,34 +44,33 @@ nix build .#artemis
 }
 ```
 
-Das Modul nimmt das Paket aus dieser Flake; die Unfree-Freigabe dafür ist schon eingebaut.
-Wer stattdessen das Overlay (`artemis.overlays.default` → `pkgs.artemis`) nutzt, muss Artemis
-selbst freigeben, z. B.
+The module uses the package from this flake, which already has the unfree exception built in.
+If you use the overlay instead (`artemis.overlays.default` → `pkgs.artemis`), you have to allow
+Artemis yourself, for example:
 `nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "artemis";`
 
-### Optionen
+### Options
 
-| Option | Standard | Wirkung |
+| Option | Default | Effect |
 |---|---|---|
-| `enable` | `false` | Installiert Artemis (inkl. `.desktop`-Eintrag, Icons, `artemis://`-Links) |
-| `package` | Paket der Flake | Anderes Paket verwenden |
-| `autostart` | `false` | XDG-Autostart mit `--autorun --minimized` |
-| `hidrawAccess` | `true` | Udev-Regel: `/dev/hidraw*` per `uaccess` für den Konsolenbenutzer |
-| `inputUsers` | `[]` | Benutzer in die Gruppe `input` (Artemis liest `/dev/input/event*`) |
-| `openrgb` | `false` | Aktiviert `services.hardware.openrgb` |
+| `enable` | `false` | Installs Artemis (with `.desktop` entry, icons and `artemis://` links) |
+| `package` | this flake's package | Use a different package |
+| `autostart` | `false` | XDG autostart with `--autorun --minimized` |
+| `hidrawAccess` | `true` | udev rule: `/dev/hidraw*` via `uaccess` for the user at the seat |
+| `inputUsers` | `[]` | Users added to the `input` group (Artemis reads `/dev/input/event*`) |
+| `openrgb` | `false` | Enables `services.hardware.openrgb` |
 
-Nach dem ersten Setzen von `hidrawAccess`/`inputUsers` einmal ab- und wieder anmelden.
+After first setting `hidrawAccess` or `inputUsers`, log out and back in once.
 
-## Hinweise
+## Notes
 
-- **Lizenz:** Artemis steht unter der *PolyForm Noncommercial 1.0.0* – nur nicht-kommerzielle
-  Nutzung. Für Nix ist es daher „unfree“.
-- **Updates:** Der eingebaute Updater ist abgeschaltet (er würde in den schreibgeschützten
-  Nix-Store schreiben); in der App steht deshalb „Version local“. Plugins und Profile aus dem
-  Workshop funktionieren normal, sie landen in `~/.local/share/Artemis`.
-- **Neue Artemis-Version:** `./pkgs/artemis/update.sh` holt den neuesten `master`-Commit,
-  passt Rev/Hash/Version an und erzeugt `deps.json` (NuGet-Abhängigkeiten) neu.
-- **Tray-Icon:** braucht einen StatusNotifier-Host (KDE hat einen, unter GNOME die Erweiterung
-  „AppIndicator“).
-- Artemis-Plugins werden zur Laufzeit als .NET-DLLs geladen. Braucht ein Plugin eine native
-  Bibliothek, die hier fehlt, kann man sie in `runtimeDeps` in `pkgs/artemis/package.nix` ergänzen.
+- **License:** Artemis is licensed under the *PolyForm Noncommercial 1.0.0*, which allows
+  noncommercial use only. Nix therefore treats it as unfree.
+- **Updates:** The built-in updater is turned off (it would write into the read-only Nix store),
+  so the app shows "Version local". Plugins and profiles from the workshop work as usual; they
+  are stored in `~/.local/share/Artemis`.
+- **New Artemis version:** `./pkgs/artemis/update.sh` fetches the latest `master` commit, updates
+  rev, hash and version, and regenerates `deps.json` (the NuGet dependencies).
+- **Tray icon:** needs a StatusNotifier host (KDE has one; on GNOME use the AppIndicator extension).
+- Artemis plugins are loaded as .NET DLLs at runtime. If a plugin needs a native library that is
+  missing here, add it to `runtimeDeps` in `pkgs/artemis/package.nix`.

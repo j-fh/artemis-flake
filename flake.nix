@@ -1,5 +1,5 @@
 {
-  description = "Artemis RGB – profilbasierte RGB-Steuerung, als Nix-Paket und NixOS-Modul";
+  description = "Artemis RGB – profile-based RGB lighting control, as a Nix package and NixOS module";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -9,8 +9,8 @@
       systems = [ "x86_64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system);
 
-      # Artemis steht unter der PolyForm-Noncommercial-Lizenz (für Nix "unfree").
-      # Nur dieses eine Paket wird freigegeben, sonst bleibt alles wie gehabt.
+      # Artemis is licensed under the PolyForm Noncommercial license ("unfree" to Nix).
+      # Only this one package is allowed; everything else stays as it is.
       pkgsFor =
         system:
         import nixpkgs {

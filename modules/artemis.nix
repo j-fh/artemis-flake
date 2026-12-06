@@ -10,21 +10,21 @@ let
 in
 {
   options.programs.artemis = {
-    enable = lib.mkEnableOption "Artemis, profilbasierte RGB-Beleuchtungssteuerung";
+    enable = lib.mkEnableOption "Artemis, profile-based RGB lighting control";
 
     package = lib.mkOption {
       type = lib.types.package;
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.artemis;
       defaultText = lib.literalExpression "artemis-flake.packages.\${system}.artemis";
-      description = "Das zu installierende Artemis-Paket.";
+      description = "The Artemis package to install.";
     };
 
     autostart = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = ''
-        Artemis beim Login der grafischen Sitzung minimiert im Tray starten
-        (XDG-Autostart, funktioniert mit KDE, GNOME, Hyprland mit xdg-autostart usw.).
+        Start Artemis minimized to the tray when the graphical session starts
+        (XDG autostart; works with KDE, GNOME, Hyprland with xdg-autostart, etc.).
       '';
     };
 
@@ -32,9 +32,9 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Udev-Regel, die dem an der Konsole angemeldeten Benutzer (uaccess) Zugriff auf
-        alle `/dev/hidraw*`-Geräte gibt. Die meisten Artemis-Geräteplugins sprechen
-        Tastaturen, Mäuse und Controller direkt über HID an und brauchen das.
+        Add a udev rule that gives the user logged in at the seat (uaccess) access
+        to all `/dev/hidraw*` devices. Most Artemis device plugins talk to keyboards,
+        mice and controllers directly over HID and need this.
       '';
     };
 
@@ -43,10 +43,9 @@ in
       default = [ ];
       example = [ "alice" ];
       description = ''
-        Benutzer, die in die Gruppe `input` aufgenommen werden. Artemis liest
-        Tastatur- und Mauseingaben aus `/dev/input/event*` (für reaktive Effekte
-        und Tastenkürzel). Achtung: Mitglieder von `input` können alle Eingaben
-        mitlesen.
+        Users to add to the `input` group. Artemis reads keyboard and mouse
+        input from `/dev/input/event*` (for reactive effects and hotkeys).
+        Note: members of `input` can read all input events.
       '';
     };
 
@@ -54,9 +53,9 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Zusätzlich den OpenRGB-Server (`services.hardware.openrgb`) aktivieren.
-        Artemis kann ihn über das OpenRGB-Plugin aus dem Workshop als
-        Geräteanbieter nutzen, das deckt viele Mainboards, RAM und GPUs ab.
+        Also enable the OpenRGB server (`services.hardware.openrgb`). Artemis
+        can use it as a device provider through the OpenRGB plugin from the
+        workshop, which covers many motherboards, RAM modules and GPUs.
       '';
     };
   };
@@ -64,8 +63,8 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
 
-    # Die Udev-Regel bekommt eine niedrige Nummer, damit sie vor 73-seat-late.rules
-    # greift, wo das uaccess-Tag ausgewertet wird.
+    # The rule gets a low number so it applies before 73-seat-late.rules,
+    # where the uaccess tag is evaluated.
     services.udev.packages = lib.mkIf cfg.hidrawAccess [
       (pkgs.writeTextFile {
         name = "artemis-udev-rules";

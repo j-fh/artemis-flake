@@ -6,7 +6,7 @@
   makeDesktopItem,
   copyDesktopItems,
   autoPatchelfHook,
-  # Laufzeitbibliotheken (Avalonia / SkiaSharp / HidSharp)
+  # Runtime libraries (Avalonia / SkiaSharp / HidSharp)
   stdenv,
   fontconfig,
   libGL,
@@ -41,17 +41,17 @@ buildDotnetModule {
   dotnet-sdk = dotnetCorePackages.sdk_10_0;
   dotnet-runtime = dotnetCorePackages.runtime_10_0;
 
-  # Der GraphQL-Codegenerator von StrawberryShake ist für net9 gebaut; ohne
-  # Roll-Forward findet er im Build neben dem .NET-10-SDK keine passende Runtime.
+  # StrawberryShake's GraphQL code generator targets net9; without roll-forward
+  # it finds no matching runtime next to the .NET 10 SDK during the build.
   env.DOTNET_ROLL_FORWARD = "Major";
 
   executables = [ "Artemis.UI.Linux" ];
 
   postPatch = ''
-    # Artemis behandelt Builds mit der Version 1.0.0 als "local": dann sind der
-    # eingebaute Updater (der ins schreibgeschützte Nix-Store schreiben würde) und
-    # die Versionsprüfung von Workshop-Plugins aus. buildDotnetModule setzt
-    # InformationalVersion auf die Nix-Version, daher hier fest auf "local".
+    # Artemis treats builds with version 1.0.0 as "local": that turns off the
+    # built-in updater (which would write into the read-only Nix store) and the
+    # version check for workshop plugins. buildDotnetModule sets
+    # InformationalVersion to the Nix version, so force "local" here.
     substituteInPlace src/Artemis.Core/Constants.cs \
       --replace-fail '.InformationalVersion.StartsWith("1.0.0")' '.InformationalVersion.Length >= 0'
   '';
@@ -82,7 +82,7 @@ buildDotnetModule {
     vulkan-loader
   ];
 
-  # xdg-open wird zum Öffnen von Links und Ordnern benutzt.
+  # xdg-open is used to open links and folders.
   makeWrapperArgs = [
     "--prefix"
     "PATH"
@@ -97,7 +97,7 @@ buildDotnetModule {
     done
   '';
 
-  # Der Wrapper unter bin/ entsteht erst in der Fixup-Phase.
+  # The wrapper in bin/ is only created during the fixup phase.
   postFixup = ''
     ln -s $out/bin/Artemis.UI.Linux $out/bin/artemis
   '';
@@ -106,8 +106,8 @@ buildDotnetModule {
     (makeDesktopItem {
       name = "artemis";
       desktopName = "Artemis";
-      genericName = "RGB-Beleuchtung";
-      comment = "Profilbasierte RGB-Steuerung für Peripherie";
+      genericName = "RGB Lighting";
+      comment = "Profile-based RGB lighting control for peripherals";
       exec = "artemis --route=%u";
       icon = "artemis";
       categories = [
@@ -124,7 +124,7 @@ buildDotnetModule {
   meta = {
     description = "Unified RGB lighting control for your peripherals and games";
     homepage = "https://artemis-rgb.com";
-    # Quelloffen, aber nur für nicht-kommerzielle Nutzung: für Nix "unfree".
+    # Source-available, but for noncommercial use only: "unfree" to Nix.
     license = {
       shortName = "polyform-nc-100";
       fullName = "PolyForm Noncommercial License 1.0.0";
@@ -137,7 +137,7 @@ buildDotnetModule {
     platforms = [ "x86_64-linux" ];
     sourceProvenance = with lib.sourceTypes; [
       fromSource
-      binaryNativeCode # native Libraries aus NuGet-Paketen (SkiaSharp, HarfBuzz)
+      binaryNativeCode # native libraries from NuGet packages (SkiaSharp, HarfBuzz)
     ];
   };
 }

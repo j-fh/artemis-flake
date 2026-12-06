@@ -1,7 +1,7 @@
 #!/usr/bin/env nix-shell
 #!nix-shell -i bash -p jq nix-prefetch-git
-# Aktualisiert Artemis auf den neuesten Commit von master und erzeugt deps.json neu.
-# Aufruf: ./pkgs/artemis/update.sh   (aus dem Wurzelverzeichnis der Flake)
+# Updates Artemis to the latest commit on master and regenerates deps.json.
+# Usage: ./pkgs/artemis/update.sh   (from the root of the flake)
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -21,4 +21,4 @@ cd ../..
 nix build .#artemis.passthru.fetch-deps -o fetch-deps
 ./fetch-deps pkgs/artemis/deps.json
 rm fetch-deps
-echo "Artemis auf $rev ($date) aktualisiert."
+echo "Updated Artemis to $rev ($date)."
